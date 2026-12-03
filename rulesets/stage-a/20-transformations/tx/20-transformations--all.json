@@ -1,0 +1,21 @@
+{
+ "id": "20-transformations--all",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=ABC&b=%20a%20%20%09b%20&c=%2578%2500&d=xyz",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

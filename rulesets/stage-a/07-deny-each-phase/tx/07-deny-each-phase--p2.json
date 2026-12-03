@@ -1,0 +1,21 @@
+{
+ "id": "07-deny-each-phase--p2",
+ "request": {
+  "method": "GET",
+  "uri": "/?p=2",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

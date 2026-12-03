@@ -1,0 +1,21 @@
+{
+ "id": "06-allow--none",
+ "request": {
+  "method": "GET",
+  "uri": "/?c=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

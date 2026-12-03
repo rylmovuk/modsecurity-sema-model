@@ -1,0 +1,31 @@
+{
+ "id": "smoke-resp-benign",
+ "request": {
+  "method": "GET",
+  "uri": "/item?id=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "harness"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ },
+ "response": {
+  "status": 200,
+  "headers": [
+   [
+    "Content-Type",
+    "text/html"
+   ]
+  ],
+  "body": "<p>item 1</p>"
+ }
+}

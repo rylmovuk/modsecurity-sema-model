@@ -1,0 +1,21 @@
+{
+ "id": "26-skipafter-edges--missing-target",
+ "request": {
+  "method": "GET",
+  "uri": "/?m=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

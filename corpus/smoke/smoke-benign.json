@@ -1,0 +1,21 @@
+{
+ "id": "smoke-benign",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=1&b=2",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "harness"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

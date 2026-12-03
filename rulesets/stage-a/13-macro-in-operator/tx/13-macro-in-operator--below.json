@@ -1,0 +1,21 @@
+{
+ "id": "13-macro-in-operator--below",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=x",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

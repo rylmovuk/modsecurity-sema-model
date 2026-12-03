@@ -1,0 +1,21 @@
+{
+ "id": "smoke-attack-2nd-of-3",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=1&b=ATTACK&c=attack",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "harness"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

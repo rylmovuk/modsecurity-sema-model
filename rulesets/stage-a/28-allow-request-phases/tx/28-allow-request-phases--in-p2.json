@@ -1,0 +1,21 @@
+{
+ "id": "28-allow-request-phases--in-p2",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=2",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

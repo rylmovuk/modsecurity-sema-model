@@ -1,0 +1,25 @@
+{
+ "id": "29-names-case--ci",
+ "request": {
+  "method": "GET",
+  "uri": "/?abc=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ],
+   [
+    "X-Test",
+    "v"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "id": "14-matched-value-in-effects--matched-var",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=v1&b=v2",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

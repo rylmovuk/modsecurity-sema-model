@@ -1,0 +1,21 @@
+{
+ "id": "04-last-rule-early-stop--one-match",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=x",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

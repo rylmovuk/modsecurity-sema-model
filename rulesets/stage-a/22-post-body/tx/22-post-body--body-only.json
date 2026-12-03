@@ -1,0 +1,26 @@
+{
+ "id": "22-post-body--body-only",
+ "request": {
+  "method": "POST",
+  "uri": "/form",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+   ]
+  ],
+  "body": "q=1"
+ }
+}

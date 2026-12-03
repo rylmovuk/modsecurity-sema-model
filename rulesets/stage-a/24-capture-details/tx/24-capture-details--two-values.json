@@ -1,0 +1,21 @@
+{
+ "id": "24-capture-details--two-values",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=x1&b=y2&c=zz",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "id": "40-cookie-comma-separator--repeated",
+ "request": {
+  "method": "GET",
+  "uri": "/",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ],
+   [
+    "Cookie",
+    "a=1"
+   ],
+   [
+    "Cookie",
+    "b=2"
+   ]
+  ]
+ }
+}

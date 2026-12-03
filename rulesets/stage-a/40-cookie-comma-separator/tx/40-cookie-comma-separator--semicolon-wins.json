@@ -1,0 +1,25 @@
+{
+ "id": "40-cookie-comma-separator--semicolon-wins",
+ "request": {
+  "method": "GET",
+  "uri": "/",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ],
+   [
+    "Cookie",
+    "a=1, c=3; b=2"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "id": "34-response-body-access-off--body",
+ "request": {
+  "method": "GET",
+  "uri": "/",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ },
+ "response": {
+  "status": 200,
+  "reason": "OK",
+  "headers": [
+   [
+    "Content-Type",
+    "text/plain"
+   ]
+  ],
+  "body": "hello"
+ }
+}

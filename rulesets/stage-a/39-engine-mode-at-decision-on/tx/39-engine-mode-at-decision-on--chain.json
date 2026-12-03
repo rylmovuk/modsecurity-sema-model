@@ -1,0 +1,21 @@
+{
+ "id": "39-engine-mode-at-decision-on--chain",
+ "request": {
+  "method": "GET",
+  "uri": "/?b=1&c=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

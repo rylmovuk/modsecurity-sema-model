@@ -1,0 +1,26 @@
+{
+ "id": "44-request-body-access-off--post",
+ "request": {
+  "method": "POST",
+  "uri": "/form",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+   ]
+  ],
+  "body": "z=1"
+ }
+}

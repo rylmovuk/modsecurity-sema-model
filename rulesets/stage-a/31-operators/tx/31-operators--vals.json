@@ -1,0 +1,21 @@
+{
+ "id": "31-operators--vals",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=abcdxyz&b=POST&n=12",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

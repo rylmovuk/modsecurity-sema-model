@@ -1,0 +1,32 @@
+{
+ "id": "32-response--text",
+ "request": {
+  "method": "GET",
+  "uri": "/",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ },
+ "response": {
+  "status": 404,
+  "reason": "Error",
+  "headers": [
+   [
+    "Content-Type",
+    "text/plain"
+   ]
+  ],
+  "body": "a needle here"
+ }
+}

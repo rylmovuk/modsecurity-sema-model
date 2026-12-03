@@ -1,0 +1,26 @@
+{
+ "id": "smoke-attack-post-body",
+ "request": {
+  "method": "POST",
+  "uri": "/login",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "harness"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+   ]
+  ],
+  "body": "user=x&pw=attack"
+ }
+}

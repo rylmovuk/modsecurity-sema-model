@@ -1,0 +1,21 @@
+{
+ "id": "39-engine-mode-at-decision-on--same-rule",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

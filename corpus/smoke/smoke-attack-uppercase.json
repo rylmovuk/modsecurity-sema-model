@@ -1,0 +1,21 @@
+{
+ "id": "smoke-attack-uppercase",
+ "request": {
+  "method": "GET",
+  "uri": "/?q=AtTaCk",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "harness"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

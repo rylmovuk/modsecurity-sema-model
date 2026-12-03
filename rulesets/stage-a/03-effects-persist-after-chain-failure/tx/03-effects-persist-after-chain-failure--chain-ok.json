@@ -1,0 +1,21 @@
+{
+ "id": "03-effects-persist-after-chain-failure--chain-ok",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=1&b=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "id": "probe-skip",
+ "request": {
+  "method": "GET",
+  "uri": "/?k=skip&n=x",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "id": "12-skipafter-with-deny--neither",
+ "request": {
+  "method": "GET",
+  "uri": "/?c=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

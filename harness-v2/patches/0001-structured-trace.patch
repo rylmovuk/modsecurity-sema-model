@@ -1,0 +1,481 @@
+diff --git a/apache2/Makefile.am b/apache2/Makefile.am
+index 11b6c69..13d39a3 100644
+--- a/apache2/Makefile.am
++++ b/apache2/Makefile.am
+@@ -15,6 +15,7 @@ mod_security2_la_SOURCES = acmp.c \
+     msc_geo.c \
+     msc_gsb.c \
+     msc_json.c \
++    msc_trace.c \
+     msc_logging.c \
+     msc_lua.c \
+     msc_multipart.c \
+diff --git a/apache2/apache2_util.c b/apache2/apache2_util.c
+index e13c64b..cb9116f 100644
+--- a/apache2/apache2_util.c
++++ b/apache2/apache2_util.c
+@@ -14,6 +14,7 @@
+ 
+ #include "modsecurity.h"
+ #include "apache2.h"
++#include "msc_trace.h"
+ #include "http_core.h"
+ #include "util_script.h"
+ 
+@@ -30,6 +31,7 @@ apr_status_t send_error_bucket(modsec_rec *msr, ap_filter_t *f, int status) {
+     apr_bucket_brigade *brigade = NULL;
+     apr_bucket *bucket = NULL;
+ 
++    msc_trace_reject(msr, "error_response", status);
+     /* Set the status line explicitly for the error document */
+     f->r->status_line = ap_get_status_line(status);
+ 
+diff --git a/apache2/mod_security2.c b/apache2/mod_security2.c
+index 73e424e..b3f8c84 100644
+--- a/apache2/mod_security2.c
++++ b/apache2/mod_security2.c
+@@ -27,6 +27,7 @@
+ 
+ #include "msc_logging.h"
+ #include "msc_util.h"
++#include "msc_trace.h"
+ 
+ #include "ap_mpm.h"
+ #include "scoreboard.h"
+@@ -895,6 +896,7 @@ static int hook_request_early(request_rec *r) {
+         if (msr->request_content_length > msr->txcfg->reqbody_limit) {
+             msr_log(msr, 1, "Request body (Content-Length) is larger than the "
+                     "configured limit (%ld).", msr->txcfg->reqbody_limit);
++            if(msr->txcfg->is_enabled != MODSEC_DETECTION_ONLY && msr->txcfg->if_limit_action != REQUEST_BODY_LIMIT_ACTION_PARTIAL) msc_trace_reject(msr, "request_body", HTTP_REQUEST_ENTITY_TOO_LARGE);
+             if(msr->txcfg->is_enabled != MODSEC_DETECTION_ONLY && msr->txcfg->if_limit_action != REQUEST_BODY_LIMIT_ACTION_PARTIAL)
+                 return HTTP_REQUEST_ENTITY_TOO_LARGE;
+         }
+@@ -1006,6 +1008,7 @@ static int hook_request_late(request_rec *r) {
+                 msr->inbound_error = 1;
+                 msr_log(msr, 1, "Request body (Content-Length) is larger than the "
+                         "configured limit (%ld). Deny with status (%d)", msr->txcfg->reqbody_limit, HTTP_REQUEST_ENTITY_TOO_LARGE);
++                msc_trace_reject(msr, "request_body", HTTP_REQUEST_ENTITY_TOO_LARGE);
+                 return HTTP_REQUEST_ENTITY_TOO_LARGE;
+             } else if ((msr->txcfg->is_enabled == MODSEC_ENABLED) && (msr->txcfg->if_limit_action == REQUEST_BODY_LIMIT_ACTION_PARTIAL)){
+                 msr->inbound_error = 1;
+@@ -1036,6 +1039,7 @@ static int hook_request_late(request_rec *r) {
+         if (my_error_msg != NULL) {
+             msr_log(msr, 1, "%s", my_error_msg);
+         }
++        msc_trace_reject(msr, "request_body", rc);
+         if (rc == HTTP_REQUEST_ENTITY_TOO_LARGE) {
+             msr->inbound_error = 1;
+         }
+diff --git a/apache2/modsecurity.c b/apache2/modsecurity.c
+index 29ec516..010a429 100644
+--- a/apache2/modsecurity.c
++++ b/apache2/modsecurity.c
+@@ -21,6 +21,7 @@
+ #include "msc_util.h"
+ #include "msc_json.h"
+ #include "msc_xml.h"
++#include "msc_trace.h"
+ #include "apr_version.h"
+ 
+ #ifdef WITH_CURL
+@@ -606,6 +607,7 @@ static apr_status_t modsecurity_process_phase_request_headers(modsec_rec *msr) {
+         msr_log(msr, 4, "Starting phase REQUEST_HEADERS.");
+     }
+     
++    msc_trace_phase_start(msr);
+     time_before = apr_time_now();
+ 
+     if (msr->txcfg->ruleset != NULL) {
+@@ -613,6 +615,7 @@ static apr_status_t modsecurity_process_phase_request_headers(modsec_rec *msr) {
+     }
+     
+     msr->time_phase1 = apr_time_now() - time_before;
++    msc_trace_phase_end(msr);
+ 
+     return rc;
+ }
+@@ -637,6 +640,7 @@ static apr_status_t modsecurity_process_phase_request_body(modsec_rec *msr) {
+         }
+     }
+     
++    msc_trace_phase_start(msr);
+     time_before = apr_time_now();
+ 
+     if (msr->txcfg->ruleset != NULL) {
+@@ -644,6 +648,7 @@ static apr_status_t modsecurity_process_phase_request_body(modsec_rec *msr) {
+     }
+     
+     msr->time_phase2 = apr_time_now() - time_before;
++    msc_trace_phase_end(msr);
+ 
+     return rc;
+ }
+@@ -667,6 +672,7 @@ static apr_status_t modsecurity_process_phase_response_headers(modsec_rec *msr)
+         }
+     }
+     
++    msc_trace_phase_start(msr);
+     time_before = apr_time_now();
+ 
+     if (msr->txcfg->ruleset != NULL) {
+@@ -674,6 +680,7 @@ static apr_status_t modsecurity_process_phase_response_headers(modsec_rec *msr)
+     }
+     
+     msr->time_phase3 = apr_time_now() - time_before;
++    msc_trace_phase_end(msr);
+ 
+     return rc;
+ }
+@@ -698,6 +705,7 @@ static apr_status_t modsecurity_process_phase_response_body(modsec_rec *msr) {
+         }
+     }
+     
++    msc_trace_phase_start(msr);
+     time_before = apr_time_now();
+ 
+     if (msr->txcfg->ruleset != NULL) {
+@@ -705,6 +713,7 @@ static apr_status_t modsecurity_process_phase_response_body(modsec_rec *msr) {
+     }
+     
+     msr->time_phase4 = apr_time_now() - time_before;
++    msc_trace_phase_end(msr);
+ 
+ 
+     return rc;
+diff --git a/apache2/msc_trace.c b/apache2/msc_trace.c
+new file mode 100644
+index 0000000..84ea555
+--- /dev/null
++++ b/apache2/msc_trace.c
+@@ -0,0 +1,133 @@
++/*
++ * Structured trace of rule processing (differential-testing harness).
++ * Writes JSON lines to $MODSEC_TRACE_FILE; see tools/gen_trace_patch.py.
++ */
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++#include "msc_trace.h"
++
++static FILE *trace_fp = NULL;
++static int trace_opened = 0;
++
++static FILE *trace_file(void) {
++    if (!trace_opened) {
++        const char *fn = getenv("MODSEC_TRACE_FILE");
++        trace_opened = 1;
++        if (fn != NULL && *fn != '\0') trace_fp = fopen(fn, "a");
++    }
++    return trace_fp;
++}
++
++/* JSON string literal; bytes outside printable ASCII become \u00XX (latin-1). */
++static char *jstr(apr_pool_t *p, const char *s, size_t len) {
++    static const char hex[] = "0123456789abcdef";
++    char *out, *d;
++    size_t i;
++    if (s == NULL) return apr_pstrdup(p, "null");
++    out = d = apr_palloc(p, len * 6 + 3);
++    *d++ = '"';
++    for (i = 0; i < len; i++) {
++        unsigned char c = (unsigned char)s[i];
++        if (c == '"' || c == '\\') {
++            *d++ = '\\';
++            *d++ = (char)c;
++        } else if (c < 0x20 || c >= 0x7f) {
++            *d++ = '\\'; *d++ = 'u'; *d++ = '0'; *d++ = '0';
++            *d++ = hex[c >> 4];
++            *d++ = hex[c & 15];
++        } else {
++            *d++ = (char)c;
++        }
++    }
++    *d++ = '"';
++    *d = '\0';
++    return out;
++}
++
++static char *jcstr(apr_pool_t *p, const char *s) {
++    return jstr(p, s, s ? strlen(s) : 0);
++}
++
++static void emit(modsec_rec *msr, const char *body) {
++    FILE *fp = trace_file();
++    if (fp == NULL || msr == NULL) return;
++    fputs(apr_psprintf(msr->mp, "{\"txid\":%s,%s}\n", jcstr(msr->mp, msr->txid), body), fp);
++    fflush(fp);
++}
++
++void msc_trace_phase_start(modsec_rec *msr) {
++    if (trace_file() == NULL) return;
++    emit(msr, apr_psprintf(msr->mp, "\"ev\":\"phase_start\",\"phase\":%d", msr->phase));
++}
++
++void msc_trace_phase_end(modsec_rec *msr) {
++    const apr_array_header_t *arr;
++    const apr_table_entry_t *te;
++    char *list = "";
++    int i;
++    if (trace_file() == NULL) return;
++    arr = apr_table_elts(msr->tx_vars);
++    te = (const apr_table_entry_t *)arr->elts;
++    for (i = 0; i < arr->nelts; i++) {
++        msc_string *s = (msc_string *)te[i].val;
++        list = apr_psprintf(msr->mp, "%s%s[%s,%s]", list, i ? "," : "",
++                            jcstr(msr->mp, s->name), jstr(msr->mp, s->value, s->value_len));
++    }
++    emit(msr, apr_psprintf(msr->mp, "\"ev\":\"phase_end\",\"phase\":%d,\"tx\":[%s]", msr->phase, list));
++}
++
++void msc_trace_rule(modsec_rec *msr, const msre_rule *rule) {
++    if (trace_file() == NULL) return;
++    emit(msr, apr_psprintf(msr->mp,
++        "\"ev\":\"rule\",\"phase\":%d,\"file\":%s,\"line\":%d,\"id\":%s,\"chained\":%s",
++        msr->phase, jcstr(msr->mp, rule->filename), rule->line_num,
++        (rule->actionset && rule->actionset->id) ? jcstr(msr->mp, rule->actionset->id) : "null",
++        rule->chain_starter ? "true" : "false"));
++}
++
++void msc_trace_rule_result(modsec_rec *msr, int rc) {
++    if (trace_file() == NULL) return;
++    emit(msr, apr_psprintf(msr->mp, "\"ev\":\"rule_result\",\"rc\":%d", rc));
++}
++
++void msc_trace_value(modsec_rec *msr, const char *varname, const char *name, const char *value,
++                     unsigned int value_len, int rc, int negated) {
++    if (trace_file() == NULL) return;
++    emit(msr, apr_psprintf(msr->mp,
++        "\"ev\":\"value\",\"var\":%s,\"name\":%s,\"value\":%s,\"rc\":%d,\"negated\":%s",
++        jcstr(msr->mp, varname), jcstr(msr->mp, name),
++        jstr(msr->mp, value ? value : "", value ? value_len : 0), rc, negated ? "true" : "false"));
++}
++
++void msc_trace_effect(modsec_rec *msr, const char *op, const char *col, const char *name,
++                      const char *value, unsigned int value_len) {
++    if (trace_file() == NULL) return;
++    emit(msr, apr_psprintf(msr->mp, "\"ev\":\"effect\",\"op\":\"%s\",\"col\":%s,\"name\":%s,\"value\":%s",
++        op, jcstr(msr->mp, col), jcstr(msr->mp, name), value ? jstr(msr->mp, value, value_len) : "null"));
++}
++
++void msc_trace_reject(modsec_rec *msr, const char *where, int status) {
++    if (trace_file() == NULL) return;
++    emit(msr, apr_psprintf(msr->mp, "\"ev\":\"reject\",\"where\":\"%s\",\"status\":%d,\"phase\":%d",
++        where, status, msr->phase));
++}
++
++void msc_trace_intercept(modsec_rec *msr, int action, int status) {
++    const char *a;
++    if (trace_file() == NULL) return;
++    switch (action) {
++        case ACTION_DENY: a = "deny"; break;
++        case ACTION_REDIRECT: a = "redirect"; break;
++        case ACTION_PROXY: a = "proxy"; break;
++        case ACTION_DROP: a = "drop"; break;
++        case ACTION_ALLOW: a = "allow"; break;
++        case ACTION_ALLOW_REQUEST: a = "allow:request"; break;
++        case ACTION_ALLOW_PHASE: a = "allow:phase"; break;
++        case ACTION_PAUSE: a = "pause"; break;
++        default: a = "other"; break;
++    }
++    emit(msr, apr_psprintf(msr->mp, "\"ev\":\"intercept\",\"action\":\"%s\",\"status\":%d,\"phase\":%d",
++        a, status, msr->phase));
++}
+diff --git a/apache2/msc_trace.h b/apache2/msc_trace.h
+new file mode 100644
+index 0000000..14e0f56
+--- /dev/null
++++ b/apache2/msc_trace.h
+@@ -0,0 +1,22 @@
++/*
++ * Structured trace of rule processing (differential-testing harness).
++ * Writes JSON lines to $MODSEC_TRACE_FILE; see tools/gen_trace_patch.py.
++ */
++#ifndef _MSC_TRACE_H_
++#define _MSC_TRACE_H_
++
++#include "modsecurity.h"
++#include "re.h"
++
++void msc_trace_phase_start(modsec_rec *msr);
++void msc_trace_phase_end(modsec_rec *msr);
++void msc_trace_rule(modsec_rec *msr, const msre_rule *rule);
++void msc_trace_rule_result(modsec_rec *msr, int rc);
++void msc_trace_value(modsec_rec *msr, const char *varname, const char *name, const char *value,
++                     unsigned int value_len, int rc, int negated);
++void msc_trace_effect(modsec_rec *msr, const char *op, const char *col, const char *name,
++                      const char *value, unsigned int value_len);
++void msc_trace_intercept(modsec_rec *msr, int action, int status);
++void msc_trace_reject(modsec_rec *msr, const char *where, int status);
++
++#endif
+diff --git a/apache2/msc_util.c b/apache2/msc_util.c
+index a939ddf..725179d 100644
+--- a/apache2/msc_util.c
++++ b/apache2/msc_util.c
+@@ -21,6 +21,7 @@
+ 
+ #include "msc_release.h"
+ #include "msc_util.h"
++#include "msc_trace.h"
+ 
+ #include <apr.h>
+ #if APR_HAVE_ARPA_INET_H
+@@ -556,6 +557,7 @@ int set_match_to_tx(modsec_rec *msr, int capture, const char *match, int tx_n)
+         if (s->value == NULL) return -1;
+         s->value_len = strlen(s->value);
+         apr_table_setn(msr->tx_vars, s->name, (void *)s);
++        msc_trace_effect(msr, "operator", "tx", s->name, s->value, s->value_len);
+ 
+         if (msr->txcfg->debuglog_level >= 9) {
+             msr_log(msr, 9, "Added phrase match to TX.%d: %s",
+@@ -598,6 +600,7 @@ int set_match_to_tx_safe(modsec_rec *msr, int capture, const char *match, unsign
+             return -1;
+         }
+         apr_table_setn(msr->tx_vars, s->name, (void *)s);
++        msc_trace_effect(msr, "operator", "tx", s->name, s->value, s->value_len);
+ 
+         if (msr->txcfg->debuglog_level >= 9) {
+             msr_log(msr, 9, "Added phrase match to TX.%d: %s",
+diff --git a/apache2/re.c b/apache2/re.c
+index ca62760..e110c82 100644
+--- a/apache2/re.c
++++ b/apache2/re.c
+@@ -15,6 +15,7 @@
+ #include <ctype.h>
+ 
+ #include "re.h"
++#include "msc_trace.h"
+ 
+ #if defined(WITH_LUA)
+ #include "msc_lua.h"
+@@ -1742,7 +1743,9 @@ static apr_status_t msre_ruleset_process_phase_(msre_ruleset *ruleset, modsec_re
+         time1 = apr_time_now();
+ #endif
+ 
++        msc_trace_rule(msr, rule);
+         rc = msre_rule_process(rule, msr);
++        msc_trace_rule_result(msr, rc);
+ 
+ #if defined(PERFORMANCE_MEASUREMENT)
+         rule->execution_time += (apr_time_now() - time1);
+@@ -2575,6 +2578,7 @@ static void msre_perform_disruptive_actions(modsec_rec *msr, msre_rule *rule,
+     msr->rule_was_intercepted = 1;
+     msr->intercept_phase = msr->phase;
+     msr->intercept_actionset = actionset;
++    msc_trace_intercept(msr, actionset->intercept_action, actionset->intercept_status);
+     msr->intercept_message = message;
+ }
+ 
+@@ -2667,6 +2671,7 @@ static int execute_operator(msre_var *var, msre_rule *rule, modsec_rec *msr,
+ #endif
+ 
+     rc = rule->op_metadata->execute(msr, rule, var, &my_error_msg);
++    msc_trace_value(msr, full_varname, var->name, var->value, var->value_len, rc, rule->op_negated);
+ 
+ #if defined(PERFORMANCE_MEASUREMENT)
+     {
+diff --git a/apache2/re_actions.c b/apache2/re_actions.c
+index febc475..3d652ef 100644
+--- a/apache2/re_actions.c
++++ b/apache2/re_actions.c
+@@ -13,6 +13,7 @@
+ */
+ 
+ #include "re.h"
++#include "msc_trace.h"
+ #include <ctype.h>
+ #include "apr_lib.h"
+ #include "apr_strmatch.h"
+@@ -1742,6 +1743,7 @@ apr_status_t msre_action_setvar_execute(modsec_rec *msr, apr_pool_t *mptmp,
+         /* ENH Refuse to remove certain variables, e.g. TIMEOUT, internal variables, etc... */
+ 
+         apr_table_unset(target_col, var_name);
++        msc_trace_effect(msr, "unset", col_name, var_name, NULL, 0);
+ 
+         if (msr->txcfg->debuglog_level >= 9) {
+             msr_log(msr, 9, "Unset variable \"%s.%s\".", col_name, var_name);
+@@ -1800,6 +1802,7 @@ apr_status_t msre_action_setvar_execute(modsec_rec *msr, apr_pool_t *mptmp,
+             rec->value = apr_psprintf(msr->mp, "%d", value);
+             rec->value_len = strlen(rec->value);
+             apr_table_setn(target_col, rec->name, (void *)rec);
++            msc_trace_effect(msr, "set", col_name, rec->name, rec->value, rec->value_len);
+ 
+             if (msr->txcfg->debuglog_level >= 9) {
+                 msr_log(msr, 9, "Set variable \"%s.%s\" to \"%s\".",
+@@ -1817,6 +1820,7 @@ apr_status_t msre_action_setvar_execute(modsec_rec *msr, apr_pool_t *mptmp,
+             expand_macros(msr, var, rule, mptmp);
+ 
+             apr_table_setn(target_col, var->name, (void *)var);
++            msc_trace_effect(msr, "set", col_name, var->name, var->value, var->value_len);
+ 
+             if (msr->txcfg->debuglog_level >= 9) {
+                 msr_log(msr, 9, "Set variable \"%s.%s\" to \"%s\".",
+diff --git a/apache2/re_operators.c b/apache2/re_operators.c
+index d496a8a..b79dcf5 100644
+--- a/apache2/re_operators.c
++++ b/apache2/re_operators.c
+@@ -14,6 +14,7 @@
+ 
+ #include "modsecurity.h"
+ #include "re.h"
++#include "msc_trace.h"
+ #include "msc_pcre.h"
+ #include "msc_geo.h"
+ #include "msc_gsb.h"
+@@ -904,6 +905,7 @@ static int msre_op_validateHash_execute(modsec_rec *msr, msre_rule *rule, msre_v
+         if (s->value == NULL) return -1;
+         s->value_len = 1;
+         apr_table_setn(msr->tx_vars, s->name, (void *)s);
++        msc_trace_effect(msr, "operator", "tx", s->name, s->value, s->value_len);
+ 
+         *error_msg = apr_psprintf(msr->mp,
+                 "Rule %pp [id \"%s\"][file \"%s\"][line \"%d\"] - "
+@@ -1203,6 +1205,7 @@ static int msre_op_rx_execute(modsec_rec *msr, msre_rule *rule, msre_var *var, c
+         if (s->value == NULL) return -1;
+         s->value_len = 1;
+         apr_table_setn(msr->tx_vars, s->name, (void *)s);
++        msc_trace_effect(msr, "operator", "tx", s->name, s->value, s->value_len);
+ 
+         *error_msg = apr_psprintf(msr->mp,
+                 "Rule %pp [id \"%s\"][file \"%s\"][line \"%d\"] - "
+@@ -1252,6 +1255,7 @@ static int msre_op_rx_execute(modsec_rec *msr, msre_rule *rule, msre_var *var, c
+             s->value_len = (ovector[2 * i + 1] - ovector[2 * i]);
+ 
+             apr_table_addn(msr->tx_vars, s->name, (void *)s);
++            msc_trace_effect(msr, "operator", "tx", s->name, s->value, s->value_len);
+ 
+             if(((matched == 1) || (matched_bytes == 1)) && (var != NULL) && (var->name != NULL))    {
+                 qspos = apr_psprintf(msr->mp, "%s", var->name);
+@@ -1570,6 +1574,7 @@ static int msre_op_pm_execute(modsec_rec *msr, msre_rule *rule, msre_var *var, c
+             if (s->value == NULL) return -1;
+             s->value_len = strlen(s->value);
+             apr_table_setn(msr->tx_vars, s->name, (void *)s);
++            msc_trace_effect(msr, "operator", "tx", s->name, s->value, s->value_len);
+ 
+             if (msr->txcfg->debuglog_level >= 9) {
+                 msr_log(msr, 9, "Added phrase match to TX.0: %s",
+@@ -3160,6 +3165,7 @@ static int msre_op_verifyCC_execute(modsec_rec *msr, msre_rule *rule, msre_var *
+                     s->value_len = length;
+ 
+                     apr_table_setn(msr->tx_vars, s->name, (void *)s);
++                    msc_trace_effect(msr, "operator", "tx", s->name, s->value, s->value_len);
+ 
+                     if (msr->txcfg->debuglog_level >= 9) {
+                         msr_log(msr, 9, "Added regex subexpression to TX.%d: %s", i,
+@@ -3498,6 +3504,7 @@ static int msre_op_verifyCPF_execute(modsec_rec *msr, msre_rule *rule, msre_var
+                     s->value_len = length;
+ 
+                     apr_table_setn(msr->tx_vars, s->name, (void*)s);
++                    msc_trace_effect(msr, "operator", "tx", s->name, s->value, s->value_len);
+ 
+                     if (msr->txcfg->debuglog_level >= 9) {
+                         msr_log(msr, 9, "Added regex subexpression to TX.%d: %s", i,
+@@ -3823,6 +3830,7 @@ static int msre_op_verifySSN_execute(modsec_rec *msr, msre_rule *rule, msre_var
+                     s->value_len = length;
+ 
+                     apr_table_setn(msr->tx_vars, s->name, (void *)s);
++                    msc_trace_effect(msr, "operator", "tx", s->name, s->value, s->value_len);
+ 
+                     if (msr->txcfg->debuglog_level >= 9) {
+                         msr_log(msr, 9, "Added regex subexpression to TX.%d: %s", i,

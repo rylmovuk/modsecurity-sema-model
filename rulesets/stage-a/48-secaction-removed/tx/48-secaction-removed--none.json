@@ -1,0 +1,21 @@
+{
+ "id": "48-secaction-removed--none",
+ "request": {
+  "method": "GET",
+  "uri": "/?z=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

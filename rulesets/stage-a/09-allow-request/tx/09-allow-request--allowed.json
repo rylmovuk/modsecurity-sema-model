@@ -1,0 +1,21 @@
+{
+ "id": "09-allow-request--allowed",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

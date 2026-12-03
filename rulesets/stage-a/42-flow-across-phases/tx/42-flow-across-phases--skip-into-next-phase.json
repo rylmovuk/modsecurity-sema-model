@@ -1,0 +1,21 @@
+{
+ "id": "42-flow-across-phases--skip-into-next-phase",
+ "request": {
+  "method": "GET",
+  "uri": "/?s=2",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

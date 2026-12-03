@@ -1,0 +1,21 @@
+{
+ "id": "33-capture-negated--letters",
+ "request": {
+  "method": "GET",
+  "uri": "/?a=abc",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

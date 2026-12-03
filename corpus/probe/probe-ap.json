@@ -1,0 +1,13 @@
+{
+ "id": "probe-ap",
+ "request": {
+  "method": "GET",
+  "uri": "/?k=ap&n=x",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ]
+  ]
+ }
+}

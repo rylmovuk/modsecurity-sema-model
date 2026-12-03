@@ -1,0 +1,13 @@
+{
+ "id": "probe-none",
+ "request": {
+  "method": "GET",
+  "uri": "/?k=none&n=x",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ]
+  ]
+ }
+}

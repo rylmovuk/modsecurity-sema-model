@@ -1,0 +1,21 @@
+{
+ "id": "37-ctl-engine--off-in-p2",
+ "request": {
+  "method": "GET",
+  "uri": "/?o2=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

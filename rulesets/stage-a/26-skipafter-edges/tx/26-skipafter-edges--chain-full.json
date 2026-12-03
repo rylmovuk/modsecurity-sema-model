@@ -1,0 +1,21 @@
+{
+ "id": "26-skipafter-edges--chain-full",
+ "request": {
+  "method": "GET",
+  "uri": "/?c=1&d=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

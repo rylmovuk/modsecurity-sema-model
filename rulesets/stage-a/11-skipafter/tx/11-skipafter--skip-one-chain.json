@@ -1,0 +1,21 @@
+{
+ "id": "11-skipafter--skip-one-chain",
+ "request": {
+  "method": "GET",
+  "uri": "/?j=1",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}

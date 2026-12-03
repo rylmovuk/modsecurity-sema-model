@@ -1,0 +1,21 @@
+{
+ "id": "38-engine-mode-at-decision--chain-fails",
+ "request": {
+  "method": "GET",
+  "uri": "/?b=1&c=0",
+  "headers": [
+   [
+    "Host",
+    "localhost"
+   ],
+   [
+    "User-Agent",
+    "stage-a"
+   ],
+   [
+    "Accept",
+    "*/*"
+   ]
+  ]
+ }
+}
